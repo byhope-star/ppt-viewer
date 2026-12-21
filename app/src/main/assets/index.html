@@ -6,7 +6,7 @@ html,body{margin:0;height:100%;background:#111;color:#eee;font-family:'Malgun Go
 header,footer{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#1d1d1f;gap:8px}
 header span{flex:1;text-align:center;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
 button,.b{background:#2c2c2e;color:#fff;border:0;border-radius:12px;min-width:52px;height:46px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;cursor:pointer}
-button:disabled{opacity:.25}
+button:disabled{opacity:.25}#pl{background:#1f8f4e;font-size:16px;font-weight:bold}#pl:disabled{opacity:.5}
 button svg{width:26px;height:26px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #view{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
 #empty{text-align:center;opacity:.85;padding:24px;line-height:1.7}
@@ -22,14 +22,14 @@ button svg{width:26px;height:26px;stroke:#fff;stroke-width:3;fill:none;stroke-li
 #st{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;align-items:center;justify-content:center}
 #st button{position:absolute;opacity:.35;background:#000;border:1px solid #666}
 #st button:active{opacity:.8}
-#pv{bottom:14px;left:14px}#nx{bottom:14px;right:14px}#xx{top:14px;right:14px;min-width:46px}
+#ct{cursor:pointer;padding:10px 14px}#au{top:14px;left:14px;font-size:16px}#pv{bottom:14px;left:14px}#nx{bottom:14px;right:14px}#xx{top:14px;right:14px;min-width:46px}
 </style></head><body>
 <div id="app">
-<header><label class="b">📂<input id="f" type="file" hidden></label><span id="nm">PPT 뷰어</span><button id="pl" disabled title="슬라이드쇼">▶</button></header>
+<header><label class="b">📂<input id="f" type="file" hidden></label><span id="nm">PPT 뷰어</span><button id="pl" disabled title="슬라이드쇼">▶ 애니메이션</button></header>
 <div id="view"><div id="empty">PowerPoint 파일(.pptx, .ppsx)을 열어 주세요.<br>인터넷 없이 동작합니다.<br><label class="b">📂 파일 열기<input id="f2" type="file" hidden></label></div></div>
 <footer><button id="p1" disabled><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8"/></svg></button><span id="ct">0 / 0</span><button id="n1" disabled><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></footer>
 </div>
-<div id="show"><div id="st"><button id="pv"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8"/></svg></button><button id="nx"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button><button id="xx">✕</button></div></div>
+<div id="show"><div id="st"><button id="pv"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8"/></svg></button><button id="nx"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button><button id="au">⏱</button><button id="xx">✕</button></div></div>
 <script>
 const $=s=>document.querySelector(s),NSR='http://schemas.openxmlformats.org/officeDocument/2006/relationships',td=new TextDecoder();
 /* ---------- inflate ---------- */
@@ -138,13 +138,13 @@ parent.appendChild(d)}catch(err){console.log(err)}}}
 function getS(i){if(P.c[i])return P.c[i];const sp=P.paths[i],R=rels(sp),doc=X(Z(sp)),lp=Object.values(R).find(v=>/slideLayouts\/[^/]*$/.test(v)),ld=X(Z(lp)),LR=rels(lp||'x/x'),
 mp=Object.values(LR).find(v=>/slideMasters\/[^/]*$/.test(v)),md=X(Z(mp)),MR=rels(mp||'x/x'),tp=Object.values(MR).find(v=>/theme\/[^/]*$/.test(v)),ts=d1(md,'txStyles');
 return P.c[i]={R,doc,ld,LR,md,MR,tp,tx:{titleStyle:c1(ts,'titleStyle'),bodyStyle:c1(ts,'bodyStyle'),otherStyle:c1(ts,'otherStyle')}}}
-function bgOf(doc,R){const b=path(doc,'cSld/bg');if(!b)return null;const pr=c1(b,'bgPr');if(pr){const bf=c1(pr,'blipFill');if(bf){const bl=d1(bf,'blip'),u=bl&&img(bl.getAttributeNS(NSR,'embed'),R);return u?`url(${u}) center/100% 100% no-repeat`:null}return fillOf(pr)}return clr(c1(b,'bgRef'))}
+function bgOf(doc,R){const b=path(doc&&doc.documentElement,'cSld/bg');if(!b)return null;const pr=c1(b,'bgPr');if(pr){const bf=c1(pr,'blipFill');if(bf){const bl=d1(bf,'blip'),u=bl&&img(bl.getAttributeNS(NSR,'embed'),R);return u?`url(${u}) center/100% 100% no-repeat`:null}return fillOf(pr)}return clr(c1(b,'bgRef'))}
 function build(i){const s=getS(i);if(s.tp&&s.tp!=TP){loadTheme(s.tp);TP=s.tp}
 const el=document.createElement('div');el.className='sl';el.style.width=P.W/12700+'px';el.style.height=P.H/12700+'px';
 const bg=[bgOf(s.doc,s.R),bgOf(s.ld,s.LR),bgOf(s.md,s.MR)].find(v=>v&&v!='none');el.style.background=bg||'#fff';
-const T={x:0,y:0,sx:1,sy:1},lay=path(s.ld,'cSld/spTree'),mas=path(s.md,'cSld/spTree'),sm=at(s.doc&&s.doc.documentElement,'showMasterSp','1')!='0',lm=at(s.ld&&s.ld.documentElement,'showMasterSp','1')!='0';
+const T={x:0,y:0,sx:1,sy:1},lay=path(s.ld&&s.ld.documentElement,'cSld/spTree'),mas=path(s.md&&s.md.documentElement,'cSld/spTree'),sm=at(s.doc&&s.doc.documentElement,'showMasterSp','1')!='0',lm=at(s.ld&&s.ld.documentElement,'showMasterSp','1')!='0';
 if(sm&&lm)shapes(mas,el,{deco:1,R:s.MR,tx:s.tx},T);if(sm)shapes(lay,el,{deco:1,R:s.LR,tx:s.tx},T);
-shapes(path(s.doc,'cSld/spTree'),el,{R:s.R,lay,mas,tx:s.tx},T);return el}
+shapes(path(s.doc&&s.doc.documentElement,'cSld/spTree'),el,{R:s.R,lay,mas,tx:s.tx},T);return el}
 /* ---------- UI ---------- */
 let cur=0,SH=0;const N=()=>P.paths.length;
 function boxFor(aw,ah){const W=P.W/12700,H=P.H/12700,k=Math.min(aw/W,ah/H),b=document.createElement('div');b.className='box';b.style.width=W*k+'px';b.style.height=H*k+'px';const e=build(cur);e.style.transform=`scale(${k})`;b.appendChild(e);return b}
@@ -152,10 +152,10 @@ function render(){const v=$('#view');if(!N())return;v.innerHTML='';v.appendChild
 function go(d){const n=Math.max(0,Math.min(N()-1,cur+d));if(n==cur)return false;cur=n;SH?showRender():render();return true}
 function showRender(){const st=$('#st'),o=st.querySelector('.box');if(o)o.remove();st.insertBefore(boxFor(parseFloat(st.style.width),parseFloat(st.style.height)),st.firstChild);$('#pv').style.visibility=cur>0?'visible':'hidden';$('#nx').style.visibility=cur<N()-1?'visible':'hidden'}
 function layoutShow(){if(!SH)return;const vw=innerWidth,vh=innerHeight,rot=vh>vw,st=$('#st');st.style.width=(rot?vh:vw)+'px';st.style.height=(rot?vw:vh)+'px';st.style.transform=rot?`translateX(${vw}px) rotate(90deg)`:'none';showRender()}
-function openShow(){if(!N())return;SH=1;$('#show').style.display='block';history.pushState({s:1},'');
-try{const de=document.documentElement,r=de.requestFullscreen||de.webkitRequestFullscreen,pr=r&&r.call(de);Promise.resolve(pr).then(()=>screen.orientation.lock('landscape')).catch(()=>{}).then(()=>setTimeout(layoutShow,350))}catch(e){}
+function openShow(){if(!N())return;SH=1;$('#show').style.display='block';history.pushState({s:1},'');window.Android&&Android.show(true);
+if(!window.Android)try{const de=document.documentElement,r=de.requestFullscreen||de.webkitRequestFullscreen,pr=r&&r.call(de);Promise.resolve(pr).then(()=>screen.orientation.lock('landscape')).catch(()=>{}).then(()=>setTimeout(layoutShow,350))}catch(e){}
 layoutShow();setTimeout(layoutShow,300)}
-function endShow(){if(!SH)return;SH=0;$('#show').style.display='none';try{if(document.fullscreenElement)document.exitFullscreen();screen.orientation.unlock()}catch(e){}render()}
+function endShow(){if(!SH)return;SH=0;clearInterval(tm);AU=0;$('#au').textContent='⏱';window.Android&&Android.show(false);$('#show').style.display='none';try{if(document.fullscreenElement)document.exitFullscreen();screen.orientation.unlock()}catch(e){}render()}
 const closeShow=()=>history.back();
 addEventListener('popstate',endShow);addEventListener('resize',()=>SH?layoutShow():render());addEventListener('orientationchange',()=>setTimeout(()=>SH?layoutShow():render(),300));
 document.addEventListener('fullscreenchange',()=>{if(SH&&!document.fullscreenElement)closeShow()});
@@ -171,4 +171,9 @@ const sz=d1(pres,'sldSz');P.W=+sz.getAttribute('cx');P.H=+sz.getAttribute('cy');
 P.paths=ch(d1(pres,'sldIdLst'),'sldId').map(i=>PR[i.getAttributeNS(NSR,'id')]).filter(Boolean);P.c=[];media={};TP=null;cur=0;
 if(!N()){alert('슬라이드를 찾지 못했어요.');return}$('#nm').textContent=f.name;$('#pl').disabled=false;render()}catch(e){console.log(e);alert('파일을 읽는 중 문제가 생겼어요. (암호가 걸렸거나 손상된 파일일 수 있어요)')}}
 $('#f').onchange=e=>{load(e.target.files[0]);e.target.value=''};$('#f2').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+let AU=0,tm=0;const AS=[0,3,5,10];
+$('#au').onclick=e=>{e.stopPropagation();AU=(AU+1)%4;$('#au').textContent=AU?'⏱'+AS[AU]+'초':'⏱';clearInterval(tm);if(AU)tm=setInterval(()=>{if(!go(1))clearInterval(tm)},AS[AU]*1000)};
+$('#ct').onclick=()=>{if(!N())return;const n=parseInt(prompt('이동할 슬라이드 번호 (1~'+N()+')',cur+1));if(n>=1&&n<=N()){cur=n-1;render()}};
+window.openUrl=async(u,n)=>{try{const b=await(await fetch(u)).blob();load(new File([b],n||'file.pptx'))}catch(e){alert('파일을 불러오지 못했어요.')}};
+window.onBack=()=>{if(SH){closeShow();return 1}return 0};
 </script></body></html>
