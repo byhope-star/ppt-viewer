@@ -62,7 +62,7 @@ function norm(t){const o=[];for(const s of t.split('/')){if(s=='..')o.pop();else
 function rels(p){const d=p.replace(/[^/]*$/,''),x=X(Z(p.replace(/([^/]*)$/,'_rels/$1.rels'))),m={};if(x)for(const r of x.getElementsByTagName('Relationship')){const t=r.getAttribute('Target');m[r.getAttribute('Id')]=norm(t[0]=='/'?t.slice(1):d+t)}return m}
 /* ---------- theme / color ---------- */
 let Z,TH={},TP=null,P={paths:[],c:[],W:0,H:0},media={};
-function loadTheme(p){TH={};const cs=d1(X(Z(p)),'clrScheme');if(cs)for(const c of cs.children){const e=c.firstElementChild;if(e)TH[c.localName]=e.getAttribute('val')||e.getAttribute('lastClr')}
+function loadTheme(p){TH={};const cs=d1(X(Z(p)),'clrScheme');if(cs)for(const c of cs.children){const e=c.firstElementChild;if(e)TH[c.localName]=e.localName=='sysClr'?(e.getAttribute('lastClr')||'000000'):e.getAttribute('val')}
 const m={bg1:'lt1',tx1:'dk1',bg2:'lt2',tx2:'dk2'};for(const k in m)TH[k]=TH[m[k]]}
 const CN=['srgbClr','schemeClr','sysClr','prstClr'];
 function clr(p){if(!p)return null;const e=CN.includes(p.localName)?p:[...p.children].find(c=>CN.includes(c.localName));if(!e)return null;
@@ -173,11 +173,12 @@ x.style.visibility='';if(kf)x.animate(kf,o)}catch(err){x.style.visibility=e.c=='
 const adv=()=>(SH&&stepNext())||go(1);
 /* ---------- UI ---------- */
 let cur=0,SH=0,AE=null,ST=0,TO=[],BK=0,LS='',LV='';const N=()=>P.paths.length;
-function boxFor(aw,ah){const W=P.W/12700,H=P.H/12700,k=Math.min(aw/W,ah/H),b=document.createElement('div');b.className='box';b.style.width=W*k+'px';b.style.height=H*k+'px';const e=build(cur);e.style.transform=`scale(${k})`;b.appendChild(e);return b}
+function boxFor(aw,ah){const W=P.W/12700,H=P.H/12700,k=Math.min(aw/W,ah/H)*.97,b=document.createElement('div');b.className='box';b.style.width=W*k+'px';b.style.height=H*k+'px';const e=build(cur);e.style.transform=`scale(${k})`;b.appendChild(e);return b}
 function render(){const v=$('#view');if(!N())return;v.innerHTML='';v.appendChild(boxFor(v.clientWidth-16,v.clientHeight-16));$('#ct').textContent=`${cur+1} / ${N()}`;$('#p1').disabled=cur<=0;$('#n1').disabled=cur>=N()-1}
 function go(d){const n=Math.max(0,Math.min(N()-1,cur+d));if(n==cur)return false;cur=n;BK=d<0;SH?showRender():render();return true}
 function showRender(){const st=$('#st'),o=st.querySelector('.box');if(o)o.remove();const b=boxFor(parseFloat(st.style.width),parseFloat(st.style.height));st.insertBefore(b,st.firstChild);AE=b.firstChild;TO.forEach(clearTimeout);TO=[];ST=0;initAnim(AE);if(BK)while(stepNext(1));BK=0;$('#pv').style.visibility=cur>0?'visible':'hidden';$('#nx').style.visibility=cur<N()-1?'visible':'hidden'}
-function layoutShow(){if(!SH)return;const vw=innerWidth,vh=innerHeight,rot=vh>vw,st=$('#st');st.style.width=(rot?vh:vw)+'px';st.style.height=(rot?vw:vh)+'px';st.style.transform=rot?`translateX(${vw}px) rotate(90deg)`:'none';LS=vw+'x'+vh;const b=st.querySelector('.box');if(!b)return showRender();const cw=rot?vh:vw,cy=rot?vw:vh,W=P.W/12700,H=P.H/12700,k=Math.min(cw/W,cy/H);b.style.width=W*k+'px';b.style.height=H*k+'px';b.firstChild.style.transform=`scale(${k})`}
+function vp(){const S=$('#show'),v=window.visualViewport;return[Math.min(S.clientWidth||innerWidth,v?v.width:1e5),Math.min(S.clientHeight||innerHeight,v?v.height:1e5)].map(Math.floor)}
+function layoutShow(){if(!SH)return;const[vw,vh]=vp(),rot=vh>vw,st=$('#st');st.style.width=(rot?vh:vw)+'px';st.style.height=(rot?vw:vh)+'px';st.style.transform=rot?`translateX(${vw}px) rotate(90deg)`:'none';LS=vw+'x'+vh;const b=st.querySelector('.box');if(!b)return showRender();const cw=rot?vh:vw,cy=rot?vw:vh,W=P.W/12700,H=P.H/12700,k=Math.min(cw/W,cy/H)*.97;b.style.width=W*k+'px';b.style.height=H*k+'px';b.firstChild.style.transform=`scale(${k})`}
 function openShow(){if(!N())return;SH=1;$('#show').style.display='block';history.pushState({s:1},'');window.Android&&Android.show(true);
 if(!window.Android)try{const de=document.documentElement,r=de.requestFullscreen||de.webkitRequestFullscreen,pr=r&&r.call(de);Promise.resolve(pr).then(()=>screen.orientation.lock('landscape')).catch(()=>{}).then(()=>setTimeout(layoutShow,350))}catch(e){}
 BK=0;layoutShow();[200,600,1200].forEach(t=>setTimeout(layoutShow,t))}
@@ -202,5 +203,5 @@ $('#au').onclick=e=>{e.stopPropagation();AU=(AU+1)%4;$('#au').textContent=AU?'�
 $('#ct').onclick=()=>{if(!N())return;const n=parseInt(prompt('이동할 슬라이드 번호 (1~'+N()+')',cur+1));if(n>=1&&n<=N()){cur=n-1;render()}};
 window.openUrl=async(u,n)=>{try{const b=await(await fetch(u)).blob();load(new File([b],n||'file.pptx'))}catch(e){alert('파일을 불러오지 못했어요.')}};
 window.onBack=()=>{if(SH){closeShow();return 1}return 0};
-setInterval(()=>{if(SH){if(innerWidth+'x'+innerHeight!=LS)layoutShow()}else if(N()){const v=$('#view'),k=v.clientWidth+'x'+v.clientHeight;if(k!=LV){LV=k;render()}}},400);
+setInterval(()=>{if(SH){if(vp().join('x')!=LS)layoutShow()}else if(N()){const v=$('#view'),k=v.clientWidth+'x'+v.clientHeight;if(k!=LV){LV=k;render()}}},400);
 </script></body></html>
