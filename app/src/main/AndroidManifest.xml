@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <application android:label="PPT 뷰어" android:theme="@android:style/Theme.Material.NoActionBar">
+  <application android:icon="@drawable/ic_launcher" android:label="PPT 뷰어" android:theme="@android:style/Theme.Material.NoActionBar">
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
         android:configChanges="orientation|screenSize|keyboardHidden|screenLayout">
       <intent-filter>
